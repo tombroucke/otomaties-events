@@ -297,8 +297,16 @@ class Frontend
 
     public function startSession() : void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        // Sessions are only used to carry registration errors across the redirect after a failed registration
+        $isFailedRegistration = ($_GET['registration_success'] ?? null) === 'false';
+        if (!$isFailedRegistration || !isset($_COOKIE[session_name()])) {
+            return;
         }
+
+        if (headers_sent() || session_status() !== PHP_SESSION_NONE) {
+            return;
+        }
+
+        session_start();
     }
 }
